@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rastre Zero · CITO geocaching</title>
+<style>
+  :root{
+    --bg:#f3f1ea; --card:#ffffff; --ink:#1f2a24; --muted:#5f6b63; --line:#dcd8cc;
+    --brand:#1f5a3d; --brand-2:#2f7d55; --ok:#1f7a45; --ok-bg:#e4f3e8; --ko:#b3261e; --ko-bg:#fbe9e7;
+    --groc:#f2c200; --blau:#1f63c6; --verd:#2e9b4f; --marro:#7a4b2a; --gris:#6f7479; --lila:#7b3fa8;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:17px;line-height:1.4}
+  .wrap{max-width:520px;margin:0 auto;padding:16px 16px 40px}
+  header{background:var(--brand);color:#fff;border-radius:14px;padding:14px 16px;margin-bottom:14px}
+  header .kicker{font-size:13px;opacity:.85;letter-spacing:.02em}
+  header h1{font-size:24px;margin:2px 0 0;letter-spacing:.02em}
+  header .lema{font-size:14px;opacity:.9;font-style:italic;margin-top:2px}
+  .sv{display:flex;gap:10px;align-items:flex-start;background:#eef4fb;border:1px solid #cfe0f3;color:#1d3f66;border-radius:12px;padding:12px;margin-top:12px}
+  .sv .ic{font-size:22px;line-height:1}
+  .sv b{display:block;font-size:13px;text-transform:uppercase;letter-spacing:.05em;margin-bottom:2px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+  h2{font-size:19px;margin:0 0 10px}
+  p{margin:0 0 10px}
+  .muted{color:var(--muted);font-size:14px}
+  .tag{display:inline-block;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;
+    background:#eef3ef;color:var(--brand);border-radius:999px;padding:3px 10px;margin-bottom:8px}
+  button{font:inherit;cursor:pointer}
+  .btn{display:block;width:100%;border:0;border-radius:12px;padding:14px;font-weight:700;font-size:17px;
+    background:var(--brand-2);color:#fff;margin-top:12px}
+  .btn:active{transform:translateY(1px)}
+  .btn.ghost{background:transparent;color:var(--brand);border:1.5px solid var(--brand);font-weight:600}
+  .teams{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .team{border:0;border-radius:12px;padding:16px 8px;color:#fff;font-weight:700;font-size:17px}
+  .team.groc{background:var(--groc);color:#2b2300}
+  .team.blau{background:var(--blau)} .team.verd{background:var(--verd)} .team.marro{background:var(--marro)}
+  .team.gris{background:var(--gris)} .team.lila{background:var(--lila)}
+  .opt{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;background:#fff;
+    border:1.5px solid var(--line);border-radius:12px;padding:12px;margin-bottom:8px;color:var(--ink)}
+  .opt .l{flex:0 0 26px;height:26px;border-radius:50%;background:#eef0ec;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px}
+  .opt.sel{border-color:var(--brand-2);background:#eef7f1}
+  .opt.sel .l{background:var(--brand-2);color:#fff}
+  input[type=text]{width:100%;font:inherit;padding:13px;border:1.5px solid var(--line);border-radius:12px}
+  input[type=text]:focus{outline:none;border-color:var(--brand-2)}
+  select{width:100%;font:inherit;font-size:16px;padding:11px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+  .row{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
+  .row .lbl{font-weight:700;margin-bottom:8px}
+  .ord{display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);border-radius:12px;padding:10px 10px 10px 12px;margin-bottom:8px;background:#fff}
+  .ord .n{font-weight:700;color:var(--brand);width:22px}
+  .ord .t{flex:1}
+  .ord button{border:1px solid var(--line);background:#f6f6f2;border-radius:8px;width:40px;height:36px;font-size:16px}
+  .ord button:disabled{opacity:.3}
+  .tf{display:flex;gap:8px}
+  .tf button{flex:1;border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:10px;font-weight:700}
+  .tf button.on{background:var(--brand-2);border-color:var(--brand-2);color:#fff}
+  .chips{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+  .chip{border:2px solid transparent;border-radius:10px;padding:8px 4px;font-size:13px;font-weight:700;color:#fff;opacity:.45}
+  .chip.on{opacity:1;border-color:var(--ink)}
+  .chip.groc{background:var(--groc);color:#2b2300} .chip.blau{background:var(--blau)} .chip.verd{background:var(--verd)}
+  .chip.marro{background:var(--marro)} .chip.gris{background:var(--gris)} .chip.lila{background:var(--lila)}
+  .log{background:#f3f7f4;border:1px solid #cfe2d6;border-radius:12px;padding:12px 14px;margin-top:12px}
+  .log ol{margin:6px 0 0;padding-left:20px} .log li{margin-bottom:4px}
+  .hint{border:1.5px dashed #b9b29d;border-radius:12px;padding:12px 14px;margin-top:14px}
+  .hint .code{font-family:ui-monospace,Menlo,Consolas,monospace;background:#f1efe8;border-radius:8px;padding:10px;margin-top:8px;letter-spacing:.02em}
+  .hint .code.open{font-family:inherit;background:#fff6dc;font-weight:600}
+  .remind{background:#fff6dc;border:1px solid #f0d98a;color:#5a4500;border-radius:12px;padding:12px 14px;margin-bottom:14px;font-size:16px}
+  .msg{border-radius:12px;padding:12px;margin-top:12px;font-weight:600}
+  .msg.ok{background:var(--ok-bg);color:var(--ok)}
+  .msg.ko{background:var(--ko-bg);color:var(--ko)}
+  .bearing{text-align:center;border:2px solid var(--brand);border-radius:16px;padding:18px 10px;margin-top:12px}
+  .bearing .deg{font-size:64px;font-weight:800;line-height:1;color:var(--brand)}
+  .bearing .cap{font-size:14px;color:var(--muted);margin-top:6px}
+  .compass{width:110px;height:110px;margin:4px auto 10px;display:block}
+  .progress{display:flex;gap:6px;margin:6px 0 2px}
+  .progress span{flex:1;height:8px;border-radius:4px;background:#e2e0d6}
+  .progress span.done{background:var(--brand-2)}
+  .teamline{display:flex;align-items:center;gap:8px;font-weight:700}
+  .dot{width:14px;height:14px;border-radius:50%}
+  .steps{margin:8px 0 0;padding-left:20px} .steps li{margin-bottom:4px}
+  footer{text-align:center;color:var(--muted);font-size:12px;margin-top:20px}
+  footer button{background:none;border:0;color:var(--muted);text-decoration:underline;font-size:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="kicker">INEFC Barcelona · Esdeveniment CITO · Cache In Trash Out</div>
+    <h1 id="hdr">Rastre Zero</h1>
+    <div class="lema" id="lema">Deixa el lloc millor del que l'has trobat</div>
+  </header>
+  <main id="app"></main>
+  <footer>
+    <span id="foot"></span><br>
+    <button id="chgTeam" type="button">Canviar d'equip</button>
+  </footer>
+</div>
+
+<script>
+/* =========================================================
+   CONFIGURACIÓ — tot el que cal canviar és aquí
+   ========================================================= */
+const CONFIG = {
+  titol: "Rastre Zero",
+  lema: "Deixa el lloc millor del que l'has trobat",
+  fitesPerEquip: 4,
+  // Rumb (graus) de cada fita cap a la següent del bucle 1→2→3→4→5→6→1
+  rumbSeguent: {1:262, 2:323, 3:358, 4:96, 5:86, 6:188},
+  // Rumb (graus) de cada fita cap a la BASE
+  rumbBase:    {1:346, 2:43, 3:76, 4:113, 5:156, 6:217},
+  // Equips: l'equip i comença a la fita i
+  equips: [
+    {id:1, nom:"Groc",        cls:"groc",  color:"#f2c200"},
+    {id:2, nom:"Blau",        cls:"blau",  color:"#1f63c6"},
+    {id:3, nom:"Verd",        cls:"verd",  color:"#2e9b4f"},
+    {id:4, nom:"Marró",       cls:"marro", color:"#7a4b2a"},
+    {id:5, nom:"Gris",        cls:"gris",  color:"#6f7479"},
+    {id:6, nom:"Deixalleria", cls:"lila",  color:"#7b3fa8"}
+  ]
+};
+
+const CONTENIDORS = [
+  {id:"groc", nom:"Groc"}, {id:"blau", nom:"Blau"}, {id:"verd", nom:"Verd"},
+  {id:"marro", nom:"Marró"}, {id:"gris", nom:"Gris"}, {id:"lila", nom:"Deixalleria"}
+];
+
+// Pista per trobar cada cache (es mostra xifrada, com al geocaching)
+const PISTES = {
+  1: "On la gespa toca els arbustos. Mireu entre el verd.",
+  2: "A la cantonada del camp gran de futbol, a ran de terra.",
+  3: "Al fons de la pista d'atletisme, on s'acaba. Mireu a terra.",
+  4: "Darrere d'un conducte. Les canonades també guarden secrets.",
+  5: "Sota una barana.",
+  6: "Darrere d'un objecte, a ran de terra. Mireu bé al voltant."
+};
+
+const SEGONA_VIDA = {
+  1: "Les ampolles de plàstic es poden convertir en fibra per fer roba, com els forros polars.",
+  2: "Del brick se'n recupera el cartró per fer paper nou, i el plàstic i l'alumini també es reaprofiten.",
+  3: "El paper es pot reciclar diverses vegades per fer paper i cartró nous.",
+  4: "El vidre es pot reciclar infinites vegades sense perdre qualitat.",
+  5: "Les restes orgàniques es converteixen en compost, adob per als camps i jardins.",
+  6: "De les piles es recuperen metalls que tornen a servir per fabricar productes nous."
+};
+
+/* ---------- Exercicis ---------- */
+const EXERCICIS = {
+  1: { tipus:"test", etiqueta:"Tipus test",
+       pregunta:"Mentre recolliu escombraries, trobeu una xeringa a terra. Què feu?",
+       opcions:["La recollim amb els guants i a la bossa","No la toquem i avisem el professor","La llencem al contenidor gris"],
+       correcta:1,
+       ok:"Hi ha residus que no s'han de tocar mai: vidres trencats, xeringues, objectes punxants… Avisa sempre un adult." },
+  2: { tipus:"curta", etiqueta:"Resposta curta",
+       pregunta:"Com es diu el lloc on portem les piles, l'oli de cuina o un mòbil vell?",
+       acceptades:["deixalleria","deixelleria","punt net","puntnet","la deixalleria","el punt net"],
+       ok:"A la deixalleria es tracten els residus que poden contaminar si van a un contenidor normal." },
+  3: { tipus:"relacionar", etiqueta:"Relacionar",
+       pregunta:"Relaciona cada R amb un exemple:",
+       parelles:[
+         ["Reduir","Portar l'esmorzar en una carmanyola en lloc de paper d'alumini"],
+         ["Reutilitzar","Omplir la mateixa ampolla d'aigua cada dia"],
+         ["Reciclar","Llençar la llauna al contenidor groc"]
+       ],
+       ok:"L'ordre importa: primer reduir, després reutilitzar i, finalment, reciclar." },
+  4: { tipus:"ordenar", etiqueta:"Ordenar",
+       pregunta:"Ordena de MENYS a MÉS temps que triguen a desaparèixer a la natura:",
+       ordreCorrecte:["Pell de plàtan","Diari","Xiclet","Ampolla de plàstic"],
+       ordreInicial:["Ampolla de plàstic","Pell de plàtan","Xiclet","Diari"],
+       ok:"Una pell de plàtan desapareix en poques setmanes; una ampolla de plàstic, en centenars d'anys." },
+  5: { tipus:"vf", etiqueta:"Cert o fals",
+       pregunta:"Cert o fals? Les heu d'encertar totes:",
+       afirmacions:[
+         ["El brick de llet va al contenidor blau.", false],
+         ["Els tovallons de paper bruts van a l'orgànic.", true],
+         ["El tiquet de compra va al contenidor blau.", false]
+       ],
+       ok:"Són tres dels errors més habituals quan reciclem." },
+  6: { tipus:"classificar", etiqueta:"Classificar",
+       pregunta:"Toca el contenidor correcte per a cada residu:",
+       items:[
+         ["Paper d'alumini","groc"],["Caixa de cereals","blau"],["Ampolla de vi","verd"],
+         ["Marro de cafè","marro"],["Raspall de dents","gris"],["Bombeta","lila"]
+       ],
+       ok:"Classificar bé és el pas més important perquè un residu es pugui reciclar." }
+};
+
+/* =========================================================
+   LÒGICA
+   ========================================================= */
+const app = document.getElementById("app");
+const KO_MSG = "Alguna resposta no és correcta. Parleu-ho en equip i torneu-ho a provar!";
+let fita = null, equip = null, intents = 0, estat = {};
+
+const MEM = {};
+function store(k, v){
+  if(v===undefined){ try{ const r = localStorage.getItem(k); if(r!==null) return r; }catch(e){} return MEM[k]!==undefined ? MEM[k] : null; }
+  MEM[k] = v; try{ localStorage.setItem(k, v); }catch(e){}
+}
+function esc(s){ return String(s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function norm(s){ return s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z ]/g,"").replace(/\s+/g," ").trim(); }
+function equipById(id){ return CONFIG.equips.find(e=>e.id===id) || null; }
+// posició (0..5) d'aquesta fita dins la ruta de l'equip
+function posicio(eq, f){ return ((f - eq.id) % 6 + 6) % 6; }
+
+function parseHash(){
+  const m = (location.hash||"").match(/fita-?(\d)/i);
+  const n = m ? parseInt(m[1],10) : NaN;
+  return (n>=1 && n<=6) ? n : null;
+}
+
+function render(){
+  fita = parseHash();
+  const saved = parseInt(store("cursa_equip")||"",10);
+  equip = equipById(saved);
+  document.getElementById("hdr").textContent = CONFIG.titol;
+  document.getElementById("foot").textContent = fita ? ("Cache " + fita) : "";
+  document.getElementById("chgTeam").style.display = equip ? "" : "none";
+  intents = 0; estat = {};
+  if(!fita) return renderInici();
+  if(!equip) return renderTriaEquip();
+  const p = posicio(equip, fita);
+  if(p >= CONFIG.fitesPerEquip) return renderNoToca();
+  renderExercici(p);
+}
+
+function renderInici(){
+  app.innerHTML = `
+    <div class="card">
+      <span class="tag">Esdeveniment CITO</span>
+      <h2>Escanegeu el QR d'un cache</h2>
+      <p>Cada cache és un envàs amagat a prop del punt. Quan el trobeu, escanegeu el QR de la tapa per obrir la prova.</p>
+      <ol class="steps">
+        <li>Seguiu el rumb amb la brúixola fins a la zona del cache.</li>
+        <li>Busqueu-lo. Si us costa, feu servir la pista.</li>
+        <li>Escanegeu el QR i agafeu <b>un</b> residu (<i>Trash Out</i>).</li>
+        <li>Resoleu la prova en equip.</li>
+        <li>Signeu el logbook i deixeu-hi el vostre compromís.</li>
+        <li>Torneu a amagar el cache tal com era. Si signeu a la 4a casella, emporteu-vos-el!</li>
+        <li>Pel camí, recolliu les escombraries que trobeu (amb guants!).</li>
+      </ol>
+    </div>`;
+}
+
+function renderTriaEquip(){
+  app.innerHTML = `
+    <div class="card">
+      <span class="tag">Cache ${fita}</span>
+      <h2>Quin és el vostre equip?</h2>
+      <p class="muted">Trieu el color del vostre equip. Només ho haureu de fer la primera vegada.</p>
+      <div class="teams">
+        ${CONFIG.equips.map(e=>`<button class="team ${e.cls}" data-id="${e.id}" type="button">${esc(e.nom)}</button>`).join("")}
+      </div>
+    </div>`;
+  app.querySelectorAll(".team").forEach(b=>b.addEventListener("click",()=>{
+    store("cursa_equip", b.dataset.id); render();
+  }));
+}
+
+function teamLine(p, superada){
+  const n = CONFIG.fitesPerEquip;
+  const txt = superada ? `${p} de ${n} caches trobats` : `cache ${p+1} de ${n}`;
+  return `<div class="teamline"><span class="dot" style="background:${equip.color}"></span>Equip ${esc(equip.nom)} · ${txt}</div>
+    <div class="progress">${Array.from({length:n},(_,i)=>`<span class="${i<p?"done":""}"></span>`).join("")}</div>`;
+}
+
+function renderNoToca(){
+  app.innerHTML = `
+    <div class="card">
+      ${teamLineSimple()}
+      <h2 style="margin-top:10px">Aquest no és el vostre cache</h2>
+      <p>La vostra ruta no passa per aquí. Torneu a amagar el cache tal com era, aneu al darrer cache on heu estat i seguiu bé el rumb amb la brúixola.</p>
+      <p class="muted">Si encara no n'heu fet cap, seguiu el rumb de sortida que teniu al mapa.</p>
+    </div>`;
+}
+function teamLineSimple(){
+  return `<div class="teamline"><span class="dot" style="background:${equip.color}"></span>Equip ${esc(equip.nom)}</div>`;
+}
+
+function renderExercici(p){
+  const ex = EXERCICIS[fita];
+  let body = "";
+  if(ex.tipus==="test"){
+    body = ex.opcions.map((o,i)=>`<button type="button" class="opt" data-i="${i}"><span class="l">${"ABC"[i]}</span><span>${esc(o)}</span></button>`).join("");
+  } else if(ex.tipus==="curta"){
+    body = `<input type="text" id="curta" autocomplete="off" autocapitalize="off" placeholder="Escriviu la resposta">`;
+  } else if(ex.tipus==="relacionar"){
+    const exemples = ex.parelles.map(p=>p[1]);
+    const barrejats = [exemples[2], exemples[0], exemples[1]];
+    body = ex.parelles.map((pr,i)=>`
+      <div class="row"><div class="lbl">${esc(pr[0])}</div>
+        <select data-i="${i}"><option value="">— Tria un exemple —</option>
+          ${barrejats.map(e=>`<option value="${esc(e)}">${esc(e)}</option>`).join("")}
+        </select></div>`).join("");
+  } else if(ex.tipus==="ordenar"){
+    estat.ordre = ex.ordreInicial.slice();
+    body = `<div id="ordList"></div><p class="muted">Feu servir les fletxes per moure cada element.</p>`;
+  } else if(ex.tipus==="vf"){
+    body = ex.afirmacions.map((a,i)=>`
+      <div class="row"><div class="lbl" style="font-weight:600">${esc(a[0])}</div>
+        <div class="tf" data-i="${i}"><button type="button" data-v="1">Cert</button><button type="button" data-v="0">Fals</button></div></div>`).join("");
+  } else if(ex.tipus==="classificar"){
+    body = ex.items.map((it,i)=>`
+      <div class="row"><div class="lbl">${esc(it[0])}</div>
+        <div class="chips" data-i="${i}">${CONTENIDORS.map(c=>`<button type="button" class="chip ${c.id}" data-c="${c.id}">${esc(c.nom)}</button>`).join("")}</div></div>`).join("");
+  }
+
+  app.innerHTML = `
+    <div class="card">
+      ${teamLine(p)}
+    </div>
+    <div class="remind">🧤 <b>Trash Out:</b> agafeu <b>un</b> residu del voltant del cache i guardeu-lo a la bossa.</div>
+    <div class="card">
+      <span class="tag">Cache ${fita} · ${esc(ex.etiqueta)}</span>
+      <h2>${esc(ex.pregunta)}</h2>
+      ${body}
+      <button class="btn" id="check" type="button">Comprovar</button>
+      <div id="fb"></div>
+    </div>`;
+
+  // interaccions
+  if(ex.tipus==="test"){
+    app.querySelectorAll(".opt").forEach(b=>b.addEventListener("click",()=>{
+      app.querySelectorAll(".opt").forEach(x=>x.classList.remove("sel"));
+      b.classList.add("sel"); estat.sel = parseInt(b.dataset.i,10); clearFb();
+    }));
+  }
+  if(ex.tipus==="ordenar") drawOrd();
+  if(ex.tipus==="vf"){
+    app.querySelectorAll(".tf").forEach(g=>g.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{
+      g.querySelectorAll("button").forEach(x=>x.classList.remove("on")); b.classList.add("on"); clearFb();
+    })));
+  }
+  if(ex.tipus==="classificar"){
+    app.querySelectorAll(".chips").forEach(g=>g.querySelectorAll(".chip").forEach(b=>b.addEventListener("click",()=>{
+      g.querySelectorAll(".chip").forEach(x=>x.classList.remove("on")); b.classList.add("on"); clearFb();
+    })));
+  }
+  app.querySelectorAll("select,input").forEach(el=>el.addEventListener("input",clearFb));
+  document.getElementById("check").addEventListener("click",()=>comprova(p));
+}
+
+function drawOrd(){
+  const box = document.getElementById("ordList");
+  const o = estat.ordre;
+  box.innerHTML = o.map((t,i)=>`
+    <div class="ord"><span class="n">${i+1}</span><span class="t">${esc(t)}</span>
+      <button type="button" data-i="${i}" data-d="-1" ${i===0?"disabled":""} aria-label="Pujar">▲</button>
+      <button type="button" data-i="${i}" data-d="1" ${i===o.length-1?"disabled":""} aria-label="Baixar">▼</button></div>`).join("");
+  box.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{
+    const i = parseInt(b.dataset.i,10), d = parseInt(b.dataset.d,10), j = i+d;
+    [o[i],o[j]] = [o[j],o[i]]; clearFb(); drawOrd();
+  }));
+}
+
+function clearFb(){ const f=document.getElementById("fb"); if(f) f.innerHTML=""; }
+
+function comprova(p){
+  const ex = EXERCICIS[fita];
+  let ok = false;
+  if(ex.tipus==="test"){
+    ok = estat.sel === ex.correcta;
+  } else if(ex.tipus==="curta"){
+    const v = norm(document.getElementById("curta").value);
+    ok = ex.acceptades.map(norm).includes(v);
+  } else if(ex.tipus==="relacionar"){
+    const sels = [...app.querySelectorAll("select")];
+    ok = sels.every(s=>s.value === ex.parelles[parseInt(s.dataset.i,10)][1]);
+  } else if(ex.tipus==="ordenar"){
+    ok = estat.ordre.join("|") === ex.ordreCorrecte.join("|");
+  } else if(ex.tipus==="vf"){
+    ok = [...app.querySelectorAll(".tf")].every(g=>{
+      const on = g.querySelector("button.on"); if(!on) return false;
+      return (on.dataset.v==="1") === ex.afirmacions[parseInt(g.dataset.i,10)][1];
+    });
+  } else if(ex.tipus==="classificar"){
+    ok = [...app.querySelectorAll(".chips")].every(g=>{
+      const on = g.querySelector(".chip.on"); if(!on) return false;
+      return on.dataset.c === ex.items[parseInt(g.dataset.i,10)][1];
+    });
+  }
+  if(!ok){
+    intents++;
+    document.getElementById("fb").innerHTML = `<div class="msg ko">${KO_MSG}</div>`;
+    return;
+  }
+  renderEncert(p);
+}
+
+function rot13(t){ return t.replace(/[a-z]/gi, c=>{ const b = c<="Z"?65:97; return String.fromCharCode((c.charCodeAt(0)-b+13)%26+b); }); }
+
+function compassSVG(deg){
+  return `<svg class="compass" viewBox="0 0 120 120" aria-hidden="true">
+    <circle cx="60" cy="60" r="56" fill="#fff" stroke="#1f5a3d" stroke-width="3"/>
+    <text x="60" y="20" text-anchor="middle" font-size="13" font-weight="700" fill="#1f5a3d">N</text>
+    <text x="104" y="65" text-anchor="middle" font-size="11" fill="#5f6b63">E</text>
+    <text x="60" y="110" text-anchor="middle" font-size="11" fill="#5f6b63">S</text>
+    <text x="16" y="65" text-anchor="middle" font-size="11" fill="#5f6b63">O</text>
+    <g transform="rotate(${deg} 60 60)">
+      <polygon points="60,22 67,62 60,56 53,62" fill="#e0662b"/>
+      <polygon points="60,98 67,62 60,66 53,62" fill="#c9cfc9"/>
+    </g>
+    <circle cx="60" cy="60" r="4" fill="#1f2a24"/>
+  </svg>`;
+}
+
+function renderEncert(p){
+  const ex = EXERCICIS[fita];
+  const ultima = (p === CONFIG.fitesPerEquip - 1);
+  const deg = ultima ? CONFIG.rumbBase[fita] : CONFIG.rumbSeguent[fita];
+  app.innerHTML = `
+    <div class="card">
+      ${teamLine(p+1, true)}
+    </div>
+    <div class="card">
+      <div class="msg ok" style="margin-top:0">Correcte! ${esc(ex.ok)}</div>
+      <div class="sv"><span class="ic">♻️</span><div><b>Segona vida</b>${esc(SEGONA_VIDA[fita])}</div></div>
+      ${ultima
+        ? `<h2 style="margin-top:14px">Últim cache trobat!</h2>`
+        : `<h2 style="margin-top:14px">Cache trobat!</h2>`}
+      <div class="log">
+        <b>📒 Abans de marxar</b>
+        <ol>
+          <li>Signeu el <b>logbook</b> i escriviu-hi el vostre <b>compromís Rastre Zero</b>.</li>
+          <li>Torneu a amagar el cache tal com era.</li>
+          <li><b>Si heu signat a la 4a casella</b>, sou l'últim equip: <b>emporteu-vos el cache</b> per reciclar-lo!</li>
+        </ol>
+      </div>
+      ${ultima
+        ? `<p style="margin-top:14px">Després, torneu a la <b>BASE</b> seguint aquest rumb. Allà classificareu tot el que heu recollit perquè tingui una segona vida.</p>`
+        : `<p style="margin-top:14px">Després, obriu la brúixola del mòbil, gireu fins a aquests graus i camineu cap al cache següent. Pel camí, recolliu les escombraries que trobeu!</p>`}
+      <div class="bearing">
+        ${compassSVG(deg)}
+        <div class="deg">${deg}°</div>
+        <div class="cap">${ultima ? "rumb cap a la BASE" : "rumb cap al cache següent"}</div>
+      </div>
+      ${ultima ? "" : `
+      <div class="hint">
+        <b>🔐 Pista del cache següent</b> <span class="muted">(xifrada, com al geocaching)</span>
+        <div class="code" id="hintTxt">${esc(rot13(PISTES[fita % 6 + 1]))}</div>
+        <button class="btn ghost" id="hintBtn" type="button">Desxifrar la pista</button>
+      </div>
+      <p class="muted" style="margin-top:12px">Quan arribeu a la zona, busqueu el cache, escanegeu el QR de la tapa i agafeu un residu.</p>`}
+    </div>`;
+  const hb = document.getElementById("hintBtn");
+  if(hb) hb.addEventListener("click",()=>{
+    document.getElementById("hintTxt").textContent = PISTES[fita % 6 + 1];
+    document.getElementById("hintTxt").classList.add("open"); hb.remove();
+  });
+  window.scrollTo(0,0);
+}
+
+document.getElementById("chgTeam").addEventListener("click",()=>{
+  delete MEM["cursa_equip"]; try{ localStorage.removeItem("cursa_equip"); }catch(e){}
+  equip = null; render();
+});
+window.addEventListener("hashchange", render);
+render();
+</script>
+</body>
+</html>
